@@ -289,7 +289,6 @@ tr:hover td{background:var(--rose-lt)}
   <!-- DASHBOARD -->
   <div class="page-section on" id="sec-dashboard">
     <div class="page-head">
-
       <div><div class="page-title">Tableau de bord</div><div class="page-sub">Vue d'ensemble</div></div>
     </div>
     <div class="stats-grid">
@@ -815,7 +814,8 @@ window.saveProd = async function() {
 /* ── ORDERS ── */
 async function loadOrders() {
   const { data } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
-  orders = data || [];
+  const esc = v => typeof v === 'string' ? v.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';') : Array.isArray(v) ? v.map(esc) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, esc(x)])) : v; // anti-XSS
+  orders = esc(data || []);
   renderOrdersTable();
   renderRecentOrders();
   document.getElementById('orderCount').textContent = `${orders.length} commandes`;
