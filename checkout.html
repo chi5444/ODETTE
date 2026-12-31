@@ -124,12 +124,12 @@ footer strong{color:var(--rose)}
   <div>
     <div class="section">
       <div class="sec-head" id="sh3">Récapitulatif</div>
-      <div class="sec-body" id="summaryBox"></div>
+      <div class="sec-body" id="summaryBox"></div><div style="padding:0 20px 14px"><label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:12px"><input type="checkbox" id="cCgv" class="legal-ck" required><span>J’accepte les Conditions Générales de Vente. <a href="/cgv.html" target="_blank" style="color:inherit">(lire)</a></span></label><label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:12px"><input type="checkbox" id="cPriv" class="legal-ck" required><span>J’ai pris connaissance de la Politique de confidentialité. <a href="/confidentialite.html" target="_blank" style="color:inherit">(lire)</a></span></label></div>
     </div>
   </div>
 </div>
 
-<footer><strong>Odette </strong> &nbsp;|&nbsp;  2026 — Tous droits réservés</footer>
+<footer><strong>Odette </strong> &nbsp;|&nbsp;  2026 — Tous droits réservés<div style="margin-top:8px;font-size:11px"><a href="/confidentialite.html" style="color:inherit">Politique de confidentialité</a> · <a href="/cgu.html" style="color:inherit">CGU</a> · <a href="/mentions-legales.html" style="color:inherit">Mentions légales</a> · <a href="/cookies.html" style="color:inherit">Cookies</a> · <a href="/cgv.html" style="color:inherit">CGV</a> · <a href="/retours.html" style="color:inherit">Retours et remboursements</a></div></footer>
 
 <script type="module">
 import { supabase } from '/js/supabase.js';
@@ -293,5 +293,6 @@ function showSuccess() {
 
 init();
 </script>
+<script>document.addEventListener('click',e=>{if(!e.target.closest('#orderBtn'))return;const b=[...document.querySelectorAll('.legal-ck')].find(c=>!c.checked);if(b){e.preventDefault();e.stopPropagation();b.reportValidity();}},true);</script>
 </body>
 </html>
