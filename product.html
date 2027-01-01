@@ -469,21 +469,32 @@ let selectedColorName = null;
 let selectedSize = null;
 
 // صورة كل لون: من عمود color_images أو من color.img
-function colorImage(color) {
+function colorImages(color) {
   const p = currentProduct;
-  if (!p || !color) return null;
+  if (!p || !color) return [];
   const c = (p.colors || []).find(c => typeof c === 'object' && c.hex === color);
-  return p.color_images?.[color] || c?.img || null;
+  return [].concat(p.color_images?.[color] || c?.img || []);
 }
+const colorImage = color => colorImages(color)[0] || null;
 
+// الغاليري تورّي كان تصاور اللون المختار (وإلا الكل)
 function showColorImage(color) {
-  const url = colorImage(color);
-  if (!url) return;
-  const clean = u => u.split('?')[0];
-  let idx = galleryImages.findIndex(u => clean(u) === clean(url));
-  if (idx < 0) idx = galleryImages.push(url) - 1; // صورة ماهيش في الغاليري
-  setGalleryImg(idx);
-  document.querySelector(`.thumb[data-idx="${idx}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const own = colorImages(color);
+  galleryImages = own.length ? own : [...allImages];
+  const main = document.querySelector('.gallery-main');
+  if (!main || !galleryImages.length) return;
+  let box = document.getElementById('galleryThumbs');
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'gallery-thumbs';
+    box.id = 'galleryThumbs';
+    main.after(box);
+  }
+  box.innerHTML = galleryImages.length > 1 ? galleryImages.map((url, i) => `
+    <div class="thumb" onclick="setGalleryImg(${i})" data-idx="${i}">
+      <img src="${url}" alt="photo ${i+1}" onerror="this.parentElement.style.display='none'">
+    </div>`).join('') : '';
+  setGalleryImg(0);
 }
 
 window.selectColor = function(btn, color, name) {
@@ -701,6 +712,7 @@ function applyLang() {
 
 /* ── GALLERY ── */
 let galleryImages = [];
+let allImages = [];
 let galleryIndex = 0;
 
 function renderGallery(p, badgeCls, badgeTxt) {
@@ -713,6 +725,7 @@ function renderGallery(p, badgeCls, badgeTxt) {
     imgs.push(p.img_url);
   }
   galleryImages = imgs;
+  allImages = [...imgs];
   galleryIndex = 0;
 
   const mainImg = imgs.length
