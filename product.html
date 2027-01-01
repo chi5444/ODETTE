@@ -393,7 +393,7 @@ async function init() {
  currentProduct = p;
  renderProduct(p);
  // تحديد أول لون ومقاس افتراضياً
- if (p.colors?.length) { const c0 = p.colors[0]; selectedColor = typeof c0 === 'object' ? c0.hex : c0; selectedColorName = typeof c0 === 'object' ? (c0.name || c0.hex) : c0; }
+ if (p.colors?.length) { const c0 = p.colors[0]; selectedColor = typeof c0 === 'object' ? c0.hex : c0; selectedColorName = typeof c0 === 'object' ? (c0.name || c0.hex) : c0; showColorImage(selectedColor); }
  if (p.sizes?.length) selectedSize = p.sizes[0];
 }
 
@@ -468,6 +468,24 @@ let selectedColor = null;
 let selectedColorName = null;
 let selectedSize = null;
 
+// صورة كل لون: من عمود color_images أو من color.img
+function colorImage(color) {
+  const p = currentProduct;
+  if (!p || !color) return null;
+  const c = (p.colors || []).find(c => typeof c === 'object' && c.hex === color);
+  return p.color_images?.[color] || c?.img || null;
+}
+
+function showColorImage(color) {
+  const url = colorImage(color);
+  if (!url) return;
+  const clean = u => u.split('?')[0];
+  let idx = galleryImages.findIndex(u => clean(u) === clean(url));
+  if (idx < 0) idx = galleryImages.push(url) - 1; // صورة ماهيش في الغاليري
+  setGalleryImg(idx);
+  document.querySelector(`.thumb[data-idx="${idx}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
 window.selectColor = function(btn, color, name) {
  selectedColor = color;
  selectedColorName = name || color;
@@ -479,6 +497,7 @@ window.selectColor = function(btn, color, name) {
  btn.style.borderColor = 'var(--rose-dk)';
  btn.style.background = 'var(--rose-lt)';
  btn.style.color = 'var(--rose-dk)';
+ showColorImage(color);
 };
 
 window.selectSize = function(btn, size) {
@@ -507,7 +526,7 @@ function doATC() {
  const p = currentProduct;
  // Vérification taille obligatoire pour vêtements
  if (p.sizes?.length && !selectedSize) { toast(' Veuillez choisir une taille'); return; }
- const item = { ...p, selectedColor, selectedSize, variantNote: getVariantNote() };
+ const item = { ...p, img_url: colorImage(selectedColor) || p.img_url, selectedColor, selectedSize, variantNote: getVariantNote() };
  addToCart(item);
  toast(`"${p.title}" ${t('added')} !`);
  const btn = document.getElementById('btnAtc');
@@ -545,7 +564,7 @@ async function submitQuick(e) {
  const qAddr  = document.getElementById('qiAddr').value;
  const qNotes = document.getElementById('qiNotes').value || null;
  const qTotal = Number(p.price) + 8;
- const qItem  = [{ ...p, qty: 1, selectedColor, selectedSize, variantNote: selectedColor ? 'Couleur: ' + (selectedColorName || selectedColor) : null }];
+ const qItem  = [{ ...p, img_url: colorImage(selectedColor) || p.img_url, qty: 1, selectedColor, selectedSize, variantNote: selectedColor ? 'Couleur: ' + (selectedColorName || selectedColor) : null }];
 
  // Save to Supabase
  supabase.from('orders').insert({
@@ -710,11 +729,13 @@ function renderGallery(p, badgeCls, badgeTxt) {
     : '';
 
   return `
-    <div class="gallery-main" onclick="openLightbox(${0})">
+    <div class="gallery-main" onclick="openLightbox(galleryIndex_())">
       ${mainImg}${ph}${badge}
     </div>
     ${thumbs}`;
 }
+
+window.galleryIndex_ = () => galleryIndex;
 
 window.setGalleryImg = function(idx) {
   galleryIndex = idx;
